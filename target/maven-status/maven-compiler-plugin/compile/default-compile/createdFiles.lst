@@ -87,6 +87,7 @@ com/example/accesscontrolmanager/controller/UserController.class
 com/example/accesscontrolmanager/filter/RequestMdcFilter.class
 com/example/accesscontrolmanager/client/KmClient.class
 com/example/accesscontrolmanager/service/UserServiceImpl.class
+com/example/accesscontrolmanager/config/CacheConfig.class
 com/example/accesscontrolmanager/controller/response/RolePrivilegeResponse$RolePrivilegeResponseBuilder.class
 com/example/accesscontrolmanager/exception/RoleAssignmentNotAllowedException.class
 com/example/accesscontrolmanager/repository/UserRepository.class
