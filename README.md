@@ -19,9 +19,8 @@ access-control-manager/
 
 ### Prerequisites
 
-- Java 17
-- Maven 3.8+
-- PostgreSQL (runtime) — H2 is used for testing
+- Java 17 or later (Maven is provided by the wrapper, `./mvnw`)
+- PostgreSQL 15 and Keycloak 26: for local development, start both with `docker compose up -d` in `user-management-infra` and configure Keycloak as described in the User Management Service README (section 9). Tests use H2 and need neither.
 
 ### Configuration
 
@@ -33,22 +32,24 @@ access-control-manager/
 | `DB_SCHEMA` | `access_control` | Database schema |
 | `KEYCLOAK_ISSUER_URI` | `http://localhost:9000/realms/system` | JWT issuer URI for Bearer token validation |
 | `KM_URL` | `http://localhost:8210` | Keycloak Manager URL — ACM calls this to sync permissions into Keycloak user attributes after a role change |
-| `SYSTEM_ADMIN_SYSTEMUSER-ID` | `9a908a6d-...` | UUID of the bootstrap admin user |
+| `SYSTEM_ADMIN_SYSTEMUSER_ID` | `a0000000-0000-0000-0000-000000000001` | UUID of the bootstrap superuser created by the Flyway migrations (must match the `systemUserId` attribute of the superuser in Keycloak) |
+| `ACM_URL` | `http://localhost:8130` | URL the bundled `security-library` uses to look up capabilities (this service itself) |
 | `system.user-id` | `00000000-...` | Fallback UUID for JPA audit fields |
 | `ENVIRONMENT` | `local` | Active environment label |
 
 ### Running
 
-* **Build the project**:
+* **Install security-library first** (the service depends on it and it isn't published to a Maven repository; repeat after changing the library):
+    ```bash
+    cd security-library
+    ../mvnw install -DskipTests
+    cd ..
+    ```
+* **Build the project** (runs the tests):
     ```bash
     ./mvnw clean package
     ```
-* **Install security-library (if not done already)**:
-    ```bash
-    cd ./security-library
-    ../mvnw install -DskipTests -q
-    ```
-* **Run locally**:
+* **Run locally** (start ACM before the User Management Service):
     ```bash
     ./mvnw spring-boot:run
     ```
@@ -59,10 +60,14 @@ access-control-manager/
 
 API: `http://localhost:8130` — Swagger UI: `http://localhost:8130/v1/docs`
 
+On first start Flyway creates the `access_control` schema in `userdb`, including the roles and the bootstrap superuser.
+
+* **Docker image**: `docker build -t access-control-manager .` builds `security-library` and the service. The runtime image is `eclipse-temurin:21-jre-alpine` (amd64 and arm64) and runs as a non-root user.
+
 ### Running Tests
 
 ```bash
-mvn test
+./mvnw test
 ```
 
 ### API Overview
@@ -291,7 +296,7 @@ public SecurityFilterChain securityFilterChain(
 ### Building the Library
 
 ```bash
-mvn -f security-library/pom.xml install
+./mvnw -f security-library/pom.xml install
 ```
 
 This installs the artifact to your local Maven repository, making it available as a dependency for other local projects.
