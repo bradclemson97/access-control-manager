@@ -47,7 +47,7 @@ class CapabilityAuthorizationManagerTest {
         Method method = TestController.class.getMethod("noAnnotationMethod");
         given(invocation.getMethod()).willReturn(method);
 
-        AuthorizationDecision decision = manager.check(this::authenticatedPrincipal, invocation);
+        AuthorizationDecision decision = manager.authorize(this::authenticatedPrincipal, invocation);
 
         assertThat(decision.isGranted()).isTrue();
     }
@@ -58,7 +58,7 @@ class CapabilityAuthorizationManagerTest {
         Method method = TestController.class.getMethod("createUser");
         given(invocation.getMethod()).willReturn(method);
 
-        AuthorizationDecision decision = manager.check(() -> null, invocation);
+        AuthorizationDecision decision = manager.authorize(() -> null, invocation);
 
         assertThat(decision.isGranted()).isFalse();
     }
@@ -71,7 +71,7 @@ class CapabilityAuthorizationManagerTest {
         TestingAuthenticationToken auth = new TestingAuthenticationToken("user", null);
         auth.setAuthenticated(false);
 
-        AuthorizationDecision decision = manager.check(() -> auth, invocation);
+        AuthorizationDecision decision = manager.authorize(() -> auth, invocation);
 
         assertThat(decision.isGranted()).isFalse();
     }
@@ -85,7 +85,7 @@ class CapabilityAuthorizationManagerTest {
         List<GrantedAuthority> authorities = List.of(new CapabilityGrantedAuthority("CREATE_USERS"));
         TestingAuthenticationToken auth = new TestingAuthenticationToken("user", null, authorities);
 
-        AuthorizationDecision decision = manager.check(() -> auth, invocation);
+        AuthorizationDecision decision = manager.authorize(() -> auth, invocation);
 
         assertThat(decision.isGranted()).isTrue();
     }
@@ -99,7 +99,7 @@ class CapabilityAuthorizationManagerTest {
         List<GrantedAuthority> authorities = List.of(new CapabilityGrantedAuthority("READ_USERS"));
         TestingAuthenticationToken auth = new TestingAuthenticationToken("user", null, authorities);
 
-        AuthorizationDecision decision = manager.check(() -> auth, invocation);
+        AuthorizationDecision decision = manager.authorize(() -> auth, invocation);
 
         assertThat(decision.isGranted()).isFalse();
     }
@@ -112,7 +112,7 @@ class CapabilityAuthorizationManagerTest {
 
         TestingAuthenticationToken auth = new TestingAuthenticationToken("user", null, List.of());
 
-        AuthorizationDecision decision = manager.check(() -> auth, invocation);
+        AuthorizationDecision decision = manager.authorize(() -> auth, invocation);
 
         assertThat(decision.isGranted()).isFalse();
     }
