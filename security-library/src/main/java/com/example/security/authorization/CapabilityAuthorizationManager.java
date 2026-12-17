@@ -22,7 +22,7 @@ import java.util.function.Supplier;
 public class CapabilityAuthorizationManager implements AuthorizationManager<MethodInvocation> {
 
     @Override
-    public AuthorizationDecision check(Supplier<Authentication> authSupplier, MethodInvocation invocation) {
+    public AuthorizationDecision authorize(Supplier<? extends Authentication> authSupplier, MethodInvocation invocation) {
         RequiresCapability annotation = findAnnotation(invocation);
         if (annotation == null) {
             return new AuthorizationDecision(true);
